@@ -1,0 +1,36 @@
+[[songs]]
+title = "Lavender Buds"
+artist = "MF DOOM"
+url = "https://soundcloud.com/mf-doom-official/lavender-buds"
+beats = "/beats/lavender-buds.json"
+
+[[songs]]
+title = "Around the World"
+artist = "Daft Punk"
+url = "https://soundcloud.com/daftpunkofficialmusic/around-the-world"
+beats = "/beats/around-the-world.json"
+
+[[songs]]
+title = "DARE"
+artist = "Gorillaz"
+url = "https://soundcloud.com/gorillaz/dare-radio-edit"
+beats = "/beats/dare.json"
+
+[[songs]]
+title = "Coffin Nails"
+artist = "MF DOOM"
+url = "https://soundcloud.com/mf-doom-official/coffin-nails"
+beats = "/beats/coffin-nails.json"
+
+[[songs]]
+title = "Walking On A Dream"
+artist = "Empire Of The Sun"
+url = "https://soundcloud.com/empireofthesunsound/walking-on-a-dream"
+beats = "/beats/walking-on-a-dream.json"
+
+[[songs]]
+title = "We Are The People"
+artist = "Empire Of The Sun"
+url = "https://soundcloud.com/empireofthesunsound/we-are-the-people"
+beats = "/beats/we-are-the-people.json"
+

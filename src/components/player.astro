@@ -1,0 +1,111 @@
+---
+import { parse } from "smol-toml";
+import raw from "../data/songs.toml?raw";
+
+type Song = { title: string; artist: string; url: string; beats?: string };
+const { songs } = parse(raw) as unknown as { songs: Song[] };
+---
+
+<a id="track-info" target="_blank"></a>
+<button id="start" type="button">loading...</button>
+{[0, 1].map((i) => (
+  <iframe id={`sc-${i}`} class="sc-player" title="SoundCloud player" tabindex="-1" loading="eager" allow="autoplay"></iframe>
+))}
+
+<script is:inline src="https://w.soundcloud.com/player/api.js"></script>
+<script is:inline define:vars={{ songs }}>
+  function pick(avoid) {
+    let i = Math.floor(Math.random() * songs.length);
+    return i === avoid ? (i + 1) % songs.length : i;
+  }
+
+  const first = pick(-1);
+  const track = [first, pick(first)];
+  const widgets = track.map((song, n) => {
+    const frame = document.getElementById(`sc-${n}`);
+    frame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(songs[song].url)}`;
+    return SC.Widget(frame);
+  });
+  const info = document.getElementById("track-info");
+  const start = document.getElementById("start");
+  let active = 0, shown = -1, timer;
+  let ready = false, spareReady = false;
+
+  function showInfo(s) {
+    info.textContent = `${s.title}, ${s.artist} · SoundCloud`;
+    info.href = s.url;
+    info.classList.add("visible");
+    clearTimeout(timer);
+    timer = setTimeout(() => info.classList.remove("visible"), 5000);
+  }
+
+  function next() {
+    if (!spareReady) return false;
+    const old = active;
+    active = 1 - old;
+    spareReady = false;
+    shown = -1;
+    widgets[old].pause();
+    widgets[active].seekTo(0);
+    widgets[active].play();
+
+    track[old] = pick(track[active]); // precarga la que sigue
+    widgets[old].load(songs[track[old]].url, {
+      auto_play: false,
+      callback: () => (spareReady = true),
+    });
+    return true;
+  }
+
+  widgets.forEach((widget, n) => {
+    widget.bind(SC.Widget.Events.PLAY, () => {
+      if (n !== active || shown === track[n]) return;
+      shown = track[n];
+      showInfo(songs[shown]);
+    });
+
+    widget.bind(SC.Widget.Events.PLAY_PROGRESS, (e) => {
+      if (n !== active) return;
+      window.dispatchEvent(new CustomEvent("progress", {
+        detail: { pos: e.currentPosition, url: songs[track[n]].beats },
+      }));
+    });
+
+    widget.bind(SC.Widget.Events.FINISH, () => {
+      if (n !== active || next()) return;
+      widget.seekTo(0);
+      widget.play();
+    });
+  });
+
+  widgets[0].bind(SC.Widget.Events.READY, () => {
+    ready = true;
+    start.textContent = "click to start";
+  });
+  widgets[1].bind(SC.Widget.Events.READY, () => (spareReady = true));
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("a") || e.detail > 1) return;
+    if (start.isConnected) {
+      if (!ready) return;
+      widgets[active].play();
+      start.remove();
+      return;
+    }
+    widgets[active].toggle();
+  });
+
+  document.addEventListener("dblclick", (e) => {
+    if (!start.isConnected && !e.target.closest("a")) next();
+  });
+</script>
+
+<style>
+  .sc-player { position: absolute; left: -9999px; }
+  #track-info {
+    position: fixed; bottom: 12px; left: 12px; z-index: 2;
+    font: 700 12px "Lexend", sans-serif; color: #d0d0d0;
+    opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s;
+  }
+  #track-info.visible { opacity: 1; visibility: visible; }
+</style>
