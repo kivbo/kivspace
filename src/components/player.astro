@@ -9,7 +9,7 @@ const { songs } = parse(raw) as unknown as { songs: Song[] };
 <a id="track-info" target="_blank"></a>
 <button id="start" type="button">loading...</button>
 {[0, 1].map((i) => (
-  <iframe id={`sc-${i}`} class="sc-player" title="SoundCloud player" tabindex="-1" loading="eager" allow="autoplay"></iframe>
+  <iframe id={`sc-${i}`} class="sc-player" title="SoundCloud player" tabindex="-1" loading="eager" allow="autoplay; encrypted-media"></iframe>
 ))}
 
 <script is:inline src="https://w.soundcloud.com/player/api.js"></script>
